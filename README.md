@@ -89,7 +89,7 @@ npm run lint
 npm run build
 ```
 
-On 2027-01-01: 15 backend test cases passed with the optional Chroma dependency installed (one test skips without it), including mocked provider adapters and the frontend production build passed. A small semantic retrieval smoke set scored 6/7 Hit@4; two synthetic unsupported questions returned no sources. See [evaluation](docs/evaluation.md) for methodology and limitations. Frontend ESLint passes; there is no automated browser suite.
+On 2027-01-01: 17 backend test cases passed with the optional Chroma dependency installed (one test skips without it), including mocked provider adapters and the frontend production build passed. A small semantic retrieval smoke set scored 6/7 Hit@4; two synthetic unsupported questions returned no sources. See [evaluation](docs/evaluation.md) for methodology and limitations. Frontend ESLint passes; there is no automated browser suite.
 
 ## Limitations
 

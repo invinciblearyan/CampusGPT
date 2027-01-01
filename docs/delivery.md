@@ -19,7 +19,7 @@ Four official sources were ingested locally: Undergraduate Ordinance 2025, Postg
 
 ## Verification
 
-- On 2027-01-01: 15 Pytest cases passed, including the extracted-text cap and PDF cleanup, Chroma cache consistency with the optional dependency installed, mocked OpenAI, Gemini and Ollama transports, and failure fallback, frontend ESLint passed, and the Vite production build passed. The build reported Lucide module-directive warnings. The tests cover upload, retrieval, persistence, invalid inputs, citation validation, a mocked provider, upload limits and concurrent model initialization.
+- On 2027-01-01: 17 Pytest cases passed, including upload event-loop responsiveness, concurrent duplicate control, extracted-text cap and PDF cleanup, Chroma cache consistency with the optional dependency installed, mocked OpenAI, Gemini and Ollama transports, and failure fallback, frontend ESLint passed, and the Vite production build passed. The build reported Lucide module-directive warnings. The tests cover upload, retrieval, persistence, invalid inputs, citation validation, a mocked provider, upload limits and concurrent model initialization.
  - A small hand-selected MiniLM evaluation scored 6/7 Hit@4; the examination query missed its designated page. Two synthetic unsupported questions returned no passages. This is not a general accuracy or hallucination guarantee. Details and reproduction: [evaluation](evaluation.md).
  - Manually exercised a desktop attendance query with an official page citation and library search at a 400 x 832 emulated viewport. This is not an automated browser, cross-browser or accessibility audit.
 

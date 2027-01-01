@@ -1,6 +1,7 @@
 import os, re
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 from backend import store
 from backend.providers import answer_with_provider
@@ -33,7 +34,7 @@ async def upload(file: UploadFile = File(...)):
     content = await file.read(store.MAX_BYTES + 1)
     await file.close()
     try:
-        return store.ingest(content, title)
+        return await run_in_threadpool(store.ingest, content, title)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
 

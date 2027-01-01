@@ -49,7 +49,14 @@ def init():
     with connect() as con:
         con.executescript("""CREATE TABLE IF NOT EXISTS documents(id TEXT PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, url TEXT NOT NULL, date TEXT NOT NULL, pages INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS chunks(id INTEGER PRIMARY KEY, doc_id TEXT NOT NULL REFERENCES documents(id), page INTEGER NOT NULL, text TEXT NOT NULL, vector TEXT); CREATE INDEX IF NOT EXISTS chunk_doc ON chunks(doc_id);""")
 
+# Serialize PDF extraction and embedding within this process.
+_ingest_lock = threading.Lock()
+
 def ingest(content, title, category="Upload", url="", date="Unknown"):
+    with _ingest_lock:
+        return _ingest(content, title, category, url, date)
+
+def _ingest(content, title, category="Upload", url="", date="Unknown"):
     if len(content) > MAX_BYTES or not content.startswith(b"%PDF-"):
         raise ValueError("A valid PDF under 20 MB is required.")
     digest = hashlib.sha256(content).hexdigest()
@@ -86,7 +93,12 @@ def ingest(content, title, category="Upload", url="", date="Unknown"):
     embedder = model()
     vectors = embedder.encode([c[1] for c in chunks], normalize_embeddings=True).tolist() if embedder else [None] * len(chunks)
     with connect() as con:
-        con.execute("INSERT INTO documents VALUES(?,?,?,?,?,?)", (digest, title[:180], category[:80], url[:2000], date[:40], pages))
+        try:
+            con.execute("INSERT INTO documents VALUES(?,?,?,?,?,?)", (digest, title[:180], category[:80], url[:2000], date[:40], pages))
+        except sqlite3.IntegrityError as exc:
+            if con.execute("SELECT 1 FROM documents WHERE id=?", (digest,)).fetchone():
+                raise ValueError("This document is already indexed.") from exc
+            raise
         con.executemany("INSERT INTO chunks(doc_id,page,text,vector) VALUES(?,?,?,?)", [(digest, p, t, json.dumps(v) if v is not None else None) for (p,t),v in zip(chunks,vectors)])
     return {"id": digest, "title": title, "pages": pages, "chunks": len(chunks)}
 

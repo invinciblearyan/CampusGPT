@@ -1,4 +1,4 @@
-﻿import re
+import re
 import pymupdf as fitz
 import pytest
 from fastapi.testclient import TestClient
@@ -118,3 +118,47 @@ def test_upload_limits_extracted_text_and_closes_pdf(client, sample_pdf, monkeyp
     assert "too much" in response.json()["detail"].lower()
     assert len(opened) == 1 and opened[0].is_closed
     assert client.get("/api/stats").json()["documents"] == 0
+
+def test_upload_keeps_event_loop_responsive(client, monkeypatch):
+    import asyncio
+    import threading
+    import httpx
+    started, release = threading.Event(), threading.Event()
+    def slow_ingest(content, title):
+        started.set()
+        release.wait(10)
+        return {"title": title}
+    monkeypatch.setattr(store, "ingest", slow_ingest)
+    async def exercise():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as c:
+            task = asyncio.create_task(c.post("/api/documents/upload", files={"file": ("slow.pdf", b"data", "application/pdf")}))
+            try:
+                assert await asyncio.to_thread(started.wait, 5)
+                health = await asyncio.wait_for(c.get("/api/health"), 5)
+                assert health.status_code == 200
+                assert not task.done()
+            finally:
+                release.set()
+            assert (await task).status_code == 200
+    asyncio.run(exercise())
+
+def test_concurrent_duplicate_ingest_is_controlled(client, sample_pdf, monkeypatch):
+    import threading
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+    def slow_model():
+        time.sleep(0.2)
+        return None
+    monkeypatch.setattr(store, "model", slow_model)
+    barrier = threading.Barrier(2)
+    def attempt():
+        barrier.wait()
+        try:
+            store.ingest(sample_pdf, "Concurrent")
+        except ValueError:
+            return "duplicate"
+        return "ok"
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda _: attempt(), range(2)))
+    assert sorted(results) == ["duplicate", "ok"]
+    assert len(store.documents()) == 1
