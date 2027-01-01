@@ -26,7 +26,7 @@ function App() {
   const fileRef = useRef(null);
   const active = sessions.find(s => s.id === current);
   const messages = active?.messages || [];
-  useEffect(() => { try { localStorage.setItem("campusgpt-history", JSON.stringify(sessions)); } catch { } }, [sessions]);
+  useEffect(() => { try { localStorage.setItem("campusgpt-history", JSON.stringify(sessions)); } catch { setError("Conversation history cannot be saved in this browser."); } }, [sessions]);
   async function refresh() { try { const [d, s, h] = await Promise.all([api("/api/documents"), api("/api/stats"), api("/api/health")]); setDocs(d); setStats(s); setHealth(h); setError(""); } catch { setHealth(null); setError("Cannot reach the local API. Start the backend and try again."); } }
   useEffect(() => { refresh(); }, []);
   function newChat() { setCurrent(null); setQuestion(""); setView("ask"); }

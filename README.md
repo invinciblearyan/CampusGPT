@@ -85,10 +85,11 @@ React, Vite, Tailwind CSS, Lucide React, Python, FastAPI, PyMuPDF, SQLite, Sente
 .\.venv\Scripts\python -m pytest -q
 .\.venv\Scripts\python scripts\evaluate.py
 cd frontend
+npm run lint
 npm run build
 ```
 
-On 2027-01-01: six backend tests passed and the frontend production build passed. A small semantic retrieval smoke set scored 5/6 Hit@4; two synthetic unsupported questions returned no sources. See [evaluation](docs/evaluation.md) for methodology and limitations. There is no configured frontend lint or automated browser suite.
+On 2027-01-01: 13 backend test cases passed, including mocked provider adapters and the frontend production build passed. A small semantic retrieval smoke set scored 5/6 Hit@4; two synthetic unsupported questions returned no sources. See [evaluation](docs/evaluation.md) for methodology and limitations. Frontend ESLint passes; there is no automated browser suite.
 
 ## Limitations
 
@@ -100,3 +101,9 @@ This is a local development prototype, not a policy authority. The three ordinan
 - [Undergraduate Ordinance 2025](https://www.iiitm.ac.in/public/uploads/media_uploads/1768561107_UP-IPG-ordinances-2025.pdf) - 2025, Undergraduate
 - [Postgraduate Ordinances 2025 MBA Programme](https://www.iiitm.ac.in/public/uploads/media_uploads/1768561422_MBA-PG-Ordinance--revised-July-2025.pdf) - 2025, MBA
 - [Ordinances and Regulations Doctor of Philosophy 2026](https://iiitm.ac.in/public/uploads/media_uploads/1790225296_Ph-D-Ordinance-2026-final.pdf) - 2026, PhD
+
+
+## Screenshots
+![Desktop workspace](docs/screenshots/desktop.png)
+
+[Mobile layout, 400 CSS px](docs/screenshots/mobile.png). Manually checked the desktop chat and the library search at 400 x 832 emulated viewport; this is not an automated cross-browser or accessibility audit.
