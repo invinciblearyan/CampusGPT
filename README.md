@@ -12,7 +12,7 @@ CampusGPT helps students navigate academic documents through page-aware retrieva
 
 ## Sources
 
-`source-manifest.json` records the official URLs and years for three collected documents: Undergraduate Ordinance 2025, Postgraduate Ordinances 2025 MBA Programme, and Ordinances and Regulations Doctor of Philosophy 2026. Source PDFs and generated indexes are excluded from Git; use the ingestion script to fetch them from the institute. The corpus is not exhaustive and may be superseded.
+`source-manifest.json` records the official URLs and years for four collected documents: Undergraduate Ordinance 2025, Postgraduate Ordinances 2025 MBA Programme, and Ordinances and Regulations Doctor of Philosophy 2026, and the January-July 2027 Academic Calendar. Source PDFs and generated indexes are excluded from Git; use the ingestion script to fetch them from the institute. The corpus is not exhaustive and may be superseded.
 
 ## Architecture
 
@@ -89,11 +89,11 @@ npm run lint
 npm run build
 ```
 
-On 2027-01-01: 15 backend test cases passed with the optional Chroma dependency installed (one test skips without it), including mocked provider adapters and the frontend production build passed. A small semantic retrieval smoke set scored 5/6 Hit@4; two synthetic unsupported questions returned no sources. See [evaluation](docs/evaluation.md) for methodology and limitations. Frontend ESLint passes; there is no automated browser suite.
+On 2027-01-01: 15 backend test cases passed with the optional Chroma dependency installed (one test skips without it), including mocked provider adapters and the frontend production build passed. A small semantic retrieval smoke set scored 6/7 Hit@4; two synthetic unsupported questions returned no sources. See [evaluation](docs/evaluation.md) for methodology and limitations. Frontend ESLint passes; there is no automated browser suite.
 
 ## Limitations
 
-This is a local development prototype, not a policy authority. The three ordinances do not cover every calendar, scholarship or current amendment. OCR is not implemented. A retrieval score or valid page number does not prove an answer is correct; verify the complete source. Instructions in documents are untrusted, but prompt-injection and factual errors cannot be eliminated by a citation guard. No authentication, rate limiting or production deployment hardening is provided. Do not expose the service to an untrusted network.
+This is a local development prototype, not a policy authority. The corpus does not cover every calendar, scholarship or current amendment. OCR is not implemented. A retrieval score or valid page number does not prove an answer is correct; verify the complete source. Instructions in documents are untrusted, but prompt-injection and factual errors cannot be eliminated by a citation guard. No authentication, rate limiting or production deployment hardening is provided. Do not expose the service to an untrusted network.
 
 
 
@@ -102,6 +102,8 @@ This is a local development prototype, not a policy authority. The three ordinan
 - [Postgraduate Ordinances 2025 MBA Programme](https://www.iiitm.ac.in/public/uploads/media_uploads/1768561422_MBA-PG-Ordinance--revised-July-2025.pdf) - 2025, MBA
 - [Ordinances and Regulations Doctor of Philosophy 2026](https://iiitm.ac.in/public/uploads/media_uploads/1790225296_Ph-D-Ordinance-2026-final.pdf) - 2026, PhD
 
+
+- [Academic Calendar: Even Semester and Summer Term (January 2027 - July 2027)](https://iiitm.ac.in/public/uploads/media_uploads/1789447534_Ac-Calender-even-summer-Jan-July-2027.pdf) - 2027, Academic Calendar
 
 ## Screenshots
 ![Desktop workspace](docs/screenshots/desktop.png)
