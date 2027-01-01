@@ -136,9 +136,14 @@ def _semantic_scores(rows, query):
         from chromadb.config import Settings
         client = chromadb.PersistentClient(path=str(DATA / "chroma"), settings=Settings(anonymized_telemetry=False))
         col = client.get_or_create_collection(name="campusgpt", metadata={"hnsw:space": "cosine"}, embedding_function=None)
-        if col.count() != len(rows):
+        # SQLite is authoritative; count alone cannot detect changed vectors or IDs.
+        digest = hashlib.sha256()
+        for row in sorted(rows, key=lambda item: item["chunk_id"]):
+            digest.update((str(row["chunk_id"]) + ":" + row["vector"] + "\n").encode("utf-8"))
+        fingerprint = digest.hexdigest()
+        if col.count() != len(rows) or (col.metadata or {}).get("source_hash") != fingerprint:
             client.delete_collection("campusgpt")
-            col = client.create_collection(name="campusgpt", metadata={"hnsw:space": "cosine"}, embedding_function=None)
+            col = client.create_collection(name="campusgpt", metadata={"hnsw:space": "cosine", "source_hash": fingerprint}, embedding_function=None)
             for start in range(0, len(rows), 256):
                 batch = rows[start:start + 256]
                 col.add(ids=[str(r["chunk_id"]) for r in batch], embeddings=[json.loads(r["vector"]) for r in batch])
