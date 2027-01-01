@@ -8,6 +8,7 @@ DATA = Path(os.getenv("CAMPUS_DATA_DIR", str(ROOT / "data"))).resolve()
 DATA.mkdir(parents=True, exist_ok=True)
 DB = DATA / "campus.db"
 MAX_BYTES = 20 * 1024 * 1024
+MAX_TEXT_CHARS = 1_000_000
 STOP = set("a an and are as at be by can do does for from how in is it of on or the to what when where which who why with i my me".split())
 _model = None
 _model_error = None
@@ -56,23 +57,30 @@ def ingest(content, title, category="Upload", url="", date="Unknown"):
     with connect() as con:
         if con.execute("SELECT 1 FROM documents WHERE id=?", (digest,)).fetchone():
             raise ValueError("This document is already indexed.")
+    pdf = None
     try:
         pdf = fitz.open(stream=content, filetype="pdf")
         if pdf.needs_pass or pdf.page_count < 1 or pdf.page_count > 300:
             raise ValueError("Encrypted, empty, or over 300-page PDFs are not supported.")
         pages = pdf.page_count
         chunks = []
+        total_chars = 0
         for page in pdf:
             cleaned = re.sub(r"\s+", " ", page.get_text()).strip()
+            total_chars += len(cleaned)
+            if total_chars > MAX_TEXT_CHARS:
+                raise ValueError("PDF contains too much extracted text.")
             for start in range(0, len(cleaned), 850):
                 part = cleaned[start:start + 1000].strip()
                 if len(part) >= 40:
                     chunks.append((page.number + 1, part))
-        pdf.close()
     except ValueError:
         raise
     except Exception as exc:
         raise ValueError("Could not read this PDF.") from exc
+    finally:
+        if pdf is not None:
+            pdf.close()
     if not chunks:
         raise ValueError("No extractable text found. Scanned PDFs need OCR.")
     embedder = model()

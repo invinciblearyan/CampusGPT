@@ -103,3 +103,18 @@ def test_model_initializes_once_under_concurrency(monkeypatch):
         thread.join()
     assert len(calls) == 1
     assert len(results) == 5 and all(item is results[0] for item in results)
+
+def test_upload_limits_extracted_text_and_closes_pdf(client, sample_pdf, monkeypatch):
+    monkeypatch.setattr(store, "MAX_TEXT_CHARS", 50, raising=False)
+    opened = []
+    original_open = fitz.open
+    def tracked_open(*args, **kwargs):
+        doc = original_open(*args, **kwargs)
+        opened.append(doc)
+        return doc
+    monkeypatch.setattr(store.fitz, "open", tracked_open)
+    response = client.post("/api/documents/upload", files={"file": ("large-text.pdf", sample_pdf, "application/pdf")})
+    assert response.status_code == 400
+    assert "too much" in response.json()["detail"].lower()
+    assert len(opened) == 1 and opened[0].is_closed
+    assert client.get("/api/stats").json()["documents"] == 0

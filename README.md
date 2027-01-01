@@ -75,7 +75,7 @@ The backend reads environment variables from the process, not automatically from
 | POST `/api/documents/upload` | Multipart `file`: PDF up to 20 MB, maximum 300 pages |
 | POST `/api/chat` | JSON `{"question":"What is attendance?","top_k":4}`; returns answer, mode and sources |
 
-`question` is 1-1000 characters and `top_k` is 1-8. API schema is available at http://127.0.0.1:8000/docs. Uploads are hashed for duplicate detection; malformed, encrypted and image-only PDFs are rejected.
+`question` is 1-1000 characters and `top_k` is 1-8. API schema is available at http://127.0.0.1:8000/docs. Uploads are hashed for duplicate detection; malformed, encrypted and image-only PDFs are rejected. Limits are 20 MiB, 300 pages and 1,000,000 normalized extracted characters per PDF.
 
 ## Stack and tests
 
@@ -89,7 +89,7 @@ npm run lint
 npm run build
 ```
 
-On 2027-01-01: 13 backend test cases passed, including mocked provider adapters and the frontend production build passed. A small semantic retrieval smoke set scored 5/6 Hit@4; two synthetic unsupported questions returned no sources. See [evaluation](docs/evaluation.md) for methodology and limitations. Frontend ESLint passes; there is no automated browser suite.
+On 2027-01-01: 15 backend test cases passed with the optional Chroma dependency installed (one test skips without it), including mocked provider adapters and the frontend production build passed. A small semantic retrieval smoke set scored 5/6 Hit@4; two synthetic unsupported questions returned no sources. See [evaluation](docs/evaluation.md) for methodology and limitations. Frontend ESLint passes; there is no automated browser suite.
 
 ## Limitations
 
